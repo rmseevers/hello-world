@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Winter Olympics — Milano Cortina Results</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:   #C9A84C;
+      --silver: #A8A9AD;
+      --bronze: #AD6F3B;
+      --blue:   #0057A8;
+      --dark:   #0d1b2a;
+      --mid:    #1b2e44;
+      --card:   #1e3250;
+      --light:  #e8edf4;
+      --accent: #00a8e8;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--light);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--mid) 0%, #0a2240 100%);
+      border-bottom: 3px solid var(--accent);
+      padding: 2.5rem 1rem 2rem;
+      text-align: center;
+    }
+
+    .rings {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 1.2rem;
+    }
+
+    .ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+    }
+
+    .ring-blue   { border-color: #0081C8; }
+    .ring-yellow { border-color: #FCB131; }
+    .ring-black  { border-color: #000; background: transparent; filter: brightness(3); }
+    .ring-green  { border-color: #00A651; }
+    .ring-red    { border-color: #EE334E; }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    header p {
+      margin-top: .6rem;
+      font-size: .95rem;
+      color: #94b0cc;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: .8rem;
+      background: #198754;
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: .3rem .8rem;
+      border-radius: 20px;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+
+    section { margin-bottom: 3rem; }
+
+    h2.section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      border-bottom: 2px solid var(--card);
+      padding-bottom: .5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── Medal Table ── */
+    .medal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .92rem;
+    }
+
+    .medal-table thead th {
+      background: var(--mid);
+      padding: .7rem .9rem;
+      text-align: left;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #94b0cc;
+    }
+
+    .medal-table tbody tr {
+      border-bottom: 1px solid #1e3250;
+      transition: background .15s;
+    }
+
+    .medal-table tbody tr:hover { background: var(--card); }
+
+    .medal-table td {
+      padding: .65rem .9rem;
+      vertical-align: middle;
+    }
+
+    .rank {
+      font-weight: 700;
+      color: #94b0cc;
+      width: 44px;
+    }
+
+    .country-cell {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-weight: 600;
+    }
+
+    .flag { font-size: 1.4rem; line-height: 1; }
+
+    .g { color: var(--gold);   font-weight: 700; }
+    .s { color: var(--silver); font-weight: 700; }
+    .b { color: var(--bronze); font-weight: 700; }
+
+    .total {
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .medal-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      gap: 1px;
+      min-width: 80px;
+    }
+
+    .bar-g { background: var(--gold); }
+    .bar-s { background: var(--silver); }
+    .bar-b { background: var(--bronze); }
+
+    /* ── Highlights Grid ── */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .highlight-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      border-left: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .highlight-card .sport {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .highlight-card .event {
+      font-size: .88rem;
+      color: #94b0cc;
+    }
+
+    .highlight-card .winner {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .highlight-card .detail {
+      font-size: .82rem;
+      color: #7a97b5;
+      margin-top: .15rem;
+    }
+
+    .medal-icon {
+      font-size: 1.1rem;
+      margin-right: .3rem;
+    }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-card .label {
+      font-size: .78rem;
+      color: #7a97b5;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-top: .4rem;
+    }
+
+    /* ── Notable Moments ── */
+    .moments-list {
+      display: flex;
+      flex-direction: column;
+      gap: .8rem;
+    }
+
+    .moment {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .moment .emoji {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+
+    .moment .text {
+      font-size: .9rem;
+      line-height: 1.55;
+      color: #c8d8ea;
+    }
+
+    .moment .text strong {
+      color: #fff;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: .8rem;
+      color: #4a6a8a;
+      border-top: 1px solid var(--card);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .medal-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="rings">
+    <div class="ring ring-blue"></div>
+    <div class="ring ring-yellow"></div>
+    <div class="ring ring-black"></div>
+    <div class="ring ring-green"></div>
+    <div class="ring ring-red"></div>
+  </div>
+  <h1>Milano Cortina <span>2026</span></h1>
+  <p>XXVI Olympic Winter Games &nbsp;|&nbsp; February 6 – 22, 2026 &nbsp;|&nbsp; Italy</p>
+  <span class="status-badge">&#9679; Live — Day 12 of 17</span>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num">116</div>
+      <div class="label">Total Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">78</div>
+      <div class="label">Events Decided</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">91</div>
+      <div class="label">Nations Competing</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">16</div>
+      <div class="label">Sports</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">30</div>
+      <div class="label">Norway Total Medals</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">33.77s</div>
+      <div class="label">Stolz OR 500m</div>
+    </div>
+  </div>
+
+  <!-- Medal Table -->
+  <section>
+    <h2 class="section-title">Medal Table — as of Feb 17, 2026</h2>
+    <table class="medal-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Country</th>
+          <th>🥇 Gold</th>
+          <th>🥈 Silver</th>
+          <th>🥉 Bronze</th>
+          <th>Total</th>
+          <th>Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rank">1</td>
+          <td><div class="country-cell"><span class="flag">🇳🇴</span> Norway</div></td>
+          <td class="g">13</td><td class="s">8</td><td class="b">9</td>
+          <td class="total">30</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:13"></div>
+            <div class="bar-s" style="flex:8"></div>
+            <div class="bar-b" style="flex:9"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">2</td>
+          <td><div class="country-cell"><span class="flag">🇮🇹</span> Italy</div></td>
+          <td class="g">9</td><td class="s">4</td><td class="b">11</td>
+          <td class="total">24</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:9"></div>
+            <div class="bar-s" style="flex:4"></div>
+            <div class="bar-b" style="flex:11"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">3</td>
+          <td><div class="country-cell"><span class="flag">🇺🇸</span> United States</div></td>
+          <td class="g">6</td><td class="s">9</td><td class="b">5</td>
+          <td class="total">20</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:6"></div>
+            <div class="bar-s" style="flex:9"></div>
+            <div class="bar-b" style="flex:5"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">4</td>
+          <td><div class="country-cell"><span class="flag">🇳🇱</span> Netherlands</div></td>
+          <td class="g">6</td><td class="s">6</td><td class="b">1</td>
+          <td class="total">13</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:6"></div>
+            <div class="bar-s" style="flex:6"></div>
+            <div class="bar-b" style="flex:1"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">5</td>
+          <td><div class="country-cell"><span class="flag">🇦🇹</span> Austria</div></td>
+          <td class="g">5</td><td class="s">8</td><td class="b">3</td>
+          <td class="total">16</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:5"></div>
+            <div class="bar-s" style="flex:8"></div>
+            <div class="bar-b" style="flex:3"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">6</td>
+          <td><div class="country-cell"><span class="flag">🇫🇷</span> France</div></td>
+          <td class="g">5</td><td class="s">7</td><td class="b">4</td>
+          <td class="total">16</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:5"></div>
+            <div class="bar-s" style="flex:7"></div>
+            <div class="bar-b" style="flex:4"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">7</td>
+          <td><div class="country-cell"><span class="flag">🇸🇪</span> Sweden</div></td>
+          <td class="g">5</td><td class="s">5</td><td class="b">2</td>
+          <td class="total">12</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:5"></div>
+            <div class="bar-s" style="flex:5"></div>
+            <div class="bar-b" style="flex:2"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">8</td>
+          <td><div class="country-cell"><span class="flag">🇨🇭</span> Switzerland</div></td>
+          <td class="g">5</td><td class="s">2</td><td class="b">3</td>
+          <td class="total">10</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:5"></div>
+            <div class="bar-s" style="flex:2"></div>
+            <div class="bar-b" style="flex:3"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">9</td>
+          <td><div class="country-cell"><span class="flag">🇩🇪</span> Germany</div></td>
+          <td class="g">4</td><td class="s">7</td><td class="b">6</td>
+          <td class="total">17</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:4"></div>
+            <div class="bar-s" style="flex:7"></div>
+            <div class="bar-b" style="flex:6"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">10</td>
+          <td><div class="country-cell"><span class="flag">🇯🇵</span> Japan</div></td>
+          <td class="g">4</td><td class="s">5</td><td class="b">10</td>
+          <td class="total">19</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:4"></div>
+            <div class="bar-s" style="flex:5"></div>
+            <div class="bar-b" style="flex:10"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">11</td>
+          <td><div class="country-cell"><span class="flag">🇨🇦</span> Canada</div></td>
+          <td class="g">3</td><td class="s">4</td><td class="b">5</td>
+          <td class="total">12</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:3"></div>
+            <div class="bar-s" style="flex:4"></div>
+            <div class="bar-b" style="flex:5"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">12</td>
+          <td><div class="country-cell"><span class="flag">🇦🇺</span> Australia</div></td>
+          <td class="g">3</td><td class="s">1</td><td class="b">1</td>
+          <td class="total">5</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:3"></div>
+            <div class="bar-s" style="flex:1"></div>
+            <div class="bar-b" style="flex:1"></div>
+          </div></td>
+        </tr>
+        <tr>
+          <td class="rank">13</td>
+          <td><div class="country-cell"><span class="flag">🇬🇧</span> Great Britain</div></td>
+          <td class="g">3</td><td class="s">0</td><td class="b">0</td>
+          <td class="total">3</td>
+          <td><div class="medal-bar">
+            <div class="bar-g" style="flex:3"></div>
+            <div class="bar-s" style="flex:0"></div>
+            <div class="bar-b" style="flex:0"></div>
+          </div></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Gold Medal Highlights by Sport -->
+  <section>
+    <h2 class="section-title">Gold Medal Highlights by Sport</h2>
+    <div class="highlights-grid">
+
+      <div class="highlight-card">
+        <div class="sport">Alpine Skiing</div>
+        <div class="event">Men's Slalom</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Loïc Meillard 🇨🇭</div>
+        <div class="detail">1:53.61 — Silver: Gstrein 🇦🇹 | Bronze: Kristoffersen 🇳🇴</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Alpine Skiing</div>
+        <div class="event">Men's Giant Slalom</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Lucas Pinheiro Braathen 🇧🇷</div>
+        <div class="detail">Brazil's first-ever Winter Olympic medal</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Alpine Skiing</div>
+        <div class="event">Women's Giant Slalom</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Federica Brignone 🇮🇹</div>
+        <div class="detail">2:13.50 — Home crowd triumph, +0.62s over Hector 🇸🇪</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Ski Jumping</div>
+        <div class="event">Men's Individual Large Hill</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Domen Prevc 🇸🇮</div>
+        <div class="detail">301.8 pts — 141.5m jump, comeback from 7-pt deficit</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Ski Jumping</div>
+        <div class="event">Women's Large Hill (inaugural)</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Anna Odine Stroem 🇳🇴</div>
+        <div class="detail">Large hill + normal hill double — historic sweep</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Ski Jumping</div>
+        <div class="event">Men's Super Team (inaugural)</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Austria 🇦🇹</div>
+        <div class="detail">Hoerl &amp; Embacher — first-ever super team gold</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Snowboard</div>
+        <div class="event">Men's Halfpipe</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Totsuka Yuto 🇯🇵</div>
+        <div class="detail">95.00 on second run</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Snowboard</div>
+        <div class="event">Women's Snowboard Cross</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Josie Baff 🇦🇺</div>
+        <div class="detail">Australia's first medal of these Games</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Freestyle Skiing</div>
+        <div class="event">Women's Dual Moguls (inaugural)</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Jakara Anthony 🇦🇺</div>
+        <div class="detail">First-ever Olympic champion in the new dual moguls event</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Freestyle Skiing</div>
+        <div class="event">Women's Freeski Big Air</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Megan Oldham 🇨🇦</div>
+        <div class="detail">Highest score across opening two runs</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Speed Skating</div>
+        <div class="event">Men's 500m</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Jordan Stolz 🇺🇸</div>
+        <div class="detail">Olympic record 33.77s — first 500m+1000m double since 1980</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Speed Skating</div>
+        <div class="event">Women's 500m</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Femke Kok 🇳🇱</div>
+        <div class="detail">Olympic record 36.49s — Netherlands' first gold in event</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Speed Skating</div>
+        <div class="event">Men's Team Pursuit</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Italy 🇮🇹</div>
+        <div class="detail">Ghiotto, Giovannini, Malfatti — first gold since Turin 2006</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Short Track Speed Skating</div>
+        <div class="event">Women's 1000m</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Xandra Velzeboer 🇳🇱</div>
+        <div class="detail">Second gold of these Games for the Dutch short-track star</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Short Track Speed Skating</div>
+        <div class="event">Men's 1500m</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Jens van 't Wout 🇳🇱</div>
+        <div class="detail">Second gold of the Games — Dutch dominance continues</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Bobsleigh</div>
+        <div class="event">Women's Monobob</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Elana Meyers Taylor 🇺🇸</div>
+        <div class="detail">Gold at her 5th Winter Games — dramatic final-run comeback</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Skeleton</div>
+        <div class="event">Men's Skeleton</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Matt Weston 🇬🇧</div>
+        <div class="detail">Record in all four heats — first British men's individual gold since 1980</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Skeleton</div>
+        <div class="event">Women's Skeleton</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Janine Flock 🇦🇹</div>
+        <div class="detail">Oldest women's skeleton winner in Olympic history</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Skeleton</div>
+        <div class="event">Mixed Team Skeleton (inaugural)</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Weston &amp; Stoecker 🇬🇧</div>
+        <div class="detail">Inaugural Olympic champions in brand-new event</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Cross-Country Skiing</div>
+        <div class="event">Men's 4×7.5km Relay</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Norway 🇳🇴</div>
+        <div class="detail">Klaebo's 9th gold — most Winter Olympic golds ever by any athlete</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Cross-Country Skiing</div>
+        <div class="event">Women's 4×7.5km Relay</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Norway 🇳🇴</div>
+        <div class="detail">Fosnaes, Slind, Simpson-Larsen, Weng — 1:15:44.8</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Figure Skating</div>
+        <div class="event">Men's Singles</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Mikhail Shaidorov 🇰🇿</div>
+        <div class="detail">291.58 pts — upset of the Games; Malinin 🇺🇸 finished 8th</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Figure Skating</div>
+        <div class="event">Pairs</div>
+        <div class="winner"><span class="medal-icon">🥇</span>Miura Riku &amp; Kihara Ryuichi 🇯🇵</div>
+        <div class="detail">Personal best score — Japan's first-ever pairs figure skating gold</div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="sport">Biathlon</div>
+        <div class="event">Mixed Relay</div>
+        <div class="winner"><span class="medal-icon">🥇</span>France 🇫🇷</div>
+        <div class="detail">Perrot, Fillon Maillet, Simon, Jeanmonnot — 1:04:15.5</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Notable Moments -->
+  <section>
+    <h2 class="section-title">Notable Moments &amp; Records</h2>
+    <div class="moments-list">
+
+      <div class="moment">
+        <div class="emoji">🏔️</div>
+        <div class="text">
+          <strong>Norway's historic dominance:</strong> Leading with 30 total medals, Norway is on track to lead the medal count at three consecutive Winter Olympic Games for the first time in 20 years.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇮🇹</div>
+        <div class="text">
+          <strong>Italy's greatest Winter Olympics ever:</strong> With 9 golds and 24 total medals at home in Milano Cortina, Italy is enjoying its most successful Winter Games ever in terms of both gold and total medals.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🎿</div>
+        <div class="text">
+          <strong>Johannes Hoesflot Klaebo</strong> became the first athlete in history to win <strong>nine Winter Olympic gold medals</strong>, surpassing the all-time record with his relay anchor leg for Norway.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇧🇷</div>
+        <div class="text">
+          <strong>Lucas Pinheiro Braathen</strong> won Brazil's first-ever Winter Olympic medal with gold in the men's giant slalom, opening the Winter Games door for South America.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">⛸️</div>
+        <div class="text">
+          <strong>Jordan Stolz</strong> set an Olympic record of <strong>33.77 seconds</strong> in the men's 500m and became the first male athlete to win both the 500m and 1000m at the same Games since Lake Placid 1980.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇬🇧</div>
+        <div class="text">
+          <strong>Matt Weston</strong> became the first British man to win an individual gold medal at a Winter Games since Robin Cousins (figure skating, Lake Placid 1980) — setting course records in all four skeleton heats.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇯🇵</div>
+        <div class="text">
+          <strong>Japan's pairs figure skating pair</strong> Miura Riku and Kihara Ryuichi delivered a stunning comeback from fifth place after the short program to win Japan's first-ever Olympic pairs figure skating title.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇬🇪</div>
+        <div class="text">
+          <strong>Georgia's first Winter Olympic medal:</strong> Anastasiia Metelkina and Luka Berulava won silver in pairs figure skating, giving Georgia its first-ever Winter Games podium finish.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🇰🇿</div>
+        <div class="text">
+          <strong>Biggest upset of the Games:</strong> Kazakhstan's Mikhail Shaidorov won men's figure skating gold with 291.58 points, while heavy favourite Ilia Malinin of the USA finished in eighth place.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🏒</div>
+        <div class="text">
+          <strong>USA Women's Hockey</strong> cruised to a 5-0 semi-final win over Sweden and have conceded no goals since their opening match, guaranteeing an eighth consecutive Olympic medal.
+        </div>
+      </div>
+
+      <div class="moment">
+        <div class="emoji">🎿</div>
+        <div class="text">
+          <strong>Eileen Gu</strong> added a silver medal in freeskiing to become the <strong>most decorated female Olympic freeski athlete</strong> with five total Olympic medals.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Data as of February 17, 2026 (Day 12). Games conclude February 22, 2026.</p>
+  <p style="margin-top:.4rem;">
+    Sources:
+    <a href="https://www.olympics.com/en/milano-cortina-2026/medals" target="_blank">olympics.com</a> &middot;
+    <a href="https://www.nbcolympics.com/medals" target="_blank">NBC Olympics</a> &middot;
+    <a href="https://www.bloomberg.com/graphics/milano-cortina-2026-winter-olympics-medal-count/" target="_blank">Bloomberg</a>
+  </p>
+</footer>
+
+</body>
+</html>
