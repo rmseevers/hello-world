@@ -3,75 +3,201 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World in Many Fonts</title>
+  <title>Barkley Marathons — Explainer &amp; 2026 Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Caveat&family=Fira+Code&family=Lobster&family=Merriweather&family=Pacifico&family=Playfair+Display&family=Raleway&family=Roboto&family=Space+Mono&display=swap" rel="stylesheet">
-  <link href="styles.css" rel="stylesheet" type="text/css">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Roboto:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
 </head>
 <body>
 
   <header>
-    <img src="https://octodex.github.com/images/daftpunktocat-thomas.gif" id="octocat" alt="Octocat dancing with Daft Punk helmet">
-    <h1>Hello World in Many Fonts</h1>
-    <p class="subtitle">A showcase of diverse typography using Google Fonts</p>
+    <div class="header-inner">
+      <div class="header-text">
+        <div class="header-eyebrow">Frozen Head State Park, Tennessee</div>
+        <h1>The Barkley Marathons</h1>
+        <p class="header-sub">The race that eats its young</p>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="explainer">What is it?</button>
+      <button class="tab-btn" data-tab="tracker">2026 Race Tracker</button>
+    </nav>
   </header>
 
   <main>
-    <section class="font-gallery">
 
-      <div class="font-card">
-        <span class="font-label">Playfair Display <span class="font-category">Serif</span></span>
-        <p class="font-sample" style="font-family: 'Playfair Display', serif;">hello world</p>
+    <!-- ===== EXPLAINER TAB ===== -->
+    <section id="explainer" class="tab-panel active">
+
+      <div class="intro-callout">
+        <p>Hey Dad — here's everything you need to know about the most brutal and bizarre race in the world.</p>
       </div>
 
-      <div class="font-card">
-        <span class="font-label">Merriweather <span class="font-category">Serif</span></span>
-        <p class="font-sample" style="font-family: 'Merriweather', serif;">hello world</p>
+      <!-- Quick facts -->
+      <h2 class="section-heading">The Basics</h2>
+      <div class="facts-grid">
+        <div class="fact-card">
+          <div class="fact-icon">📍</div>
+          <div class="fact-label">Location</div>
+          <div class="fact-value">Frozen Head State Park<br>Wartburg, Tennessee</div>
+        </div>
+        <div class="fact-card">
+          <div class="fact-icon">📏</div>
+          <div class="fact-label">Distance</div>
+          <div class="fact-value">~100 miles<br><span class="fact-note">(officially never confirmed)</span></div>
+        </div>
+        <div class="fact-card">
+          <div class="fact-icon">⛰️</div>
+          <div class="fact-label">Elevation Gain</div>
+          <div class="fact-value">~60,000 ft<br><span class="fact-note">same as climbing Everest twice</span></div>
+        </div>
+        <div class="fact-card">
+          <div class="fact-icon">⏱️</div>
+          <div class="fact-label">Time Limit</div>
+          <div class="fact-value">60 hours<br><span class="fact-note">for 5 loops</span></div>
+        </div>
+        <div class="fact-card">
+          <div class="fact-icon">💵</div>
+          <div class="fact-label">Entry Fee</div>
+          <div class="fact-value">$1.60<br><span class="fact-note">yes, really</span></div>
+        </div>
+        <div class="fact-card">
+          <div class="fact-icon">🏆</div>
+          <div class="fact-label">Finishers (ever)</div>
+          <div class="fact-value">~18 people<br><span class="fact-note">since 1986</span></div>
+        </div>
       </div>
 
-      <div class="font-card">
-        <span class="font-label">Raleway <span class="font-category">Sans-Serif</span></span>
-        <p class="font-sample" style="font-family: 'Raleway', sans-serif;">hello world</p>
+      <!-- The story -->
+      <h2 class="section-heading">The Story</h2>
+      <div class="prose-card">
+        <p>In 1977, James Earl Ray — the man convicted of assassinating Martin Luther King Jr. — escaped from nearby Brushy Mountain State Penitentiary. After 55 hours of running through the Tennessee wilderness, he was recaptured just <strong>8 miles</strong> from the prison.</p>
+        <p>Gary "Lazarus Lake" Cantrell heard this and thought: <em>"I could do better than that."</em> He was probably right. But it planted a seed.</p>
+        <p>In 1986, Laz created the Barkley Marathons — a race designed to be nearly impossible. The course winds through dense, unmapped briars and ridgelines, all off-trail. There are no trail markers, no aid stations on the course, and the route changes every year. Laz keeps the details secret.</p>
+        <p>The first year, nobody finished. The second year, nobody finished. This kept happening for <strong>eight years</strong> before anyone completed all 5 loops in time.</p>
       </div>
 
-      <div class="font-card">
-        <span class="font-label">Roboto <span class="font-category">Sans-Serif</span></span>
-        <p class="font-sample" style="font-family: 'Roboto', sans-serif;">hello world</p>
+      <!-- How it works -->
+      <h2 class="section-heading">How It Works</h2>
+      <div class="rules-list">
+        <div class="rule-item">
+          <div class="rule-num">1</div>
+          <div class="rule-body">
+            <strong>Five loops</strong> — Runners do 5 loops of the course. Odd loops go clockwise, even loops counter-clockwise. Each loop is roughly 20 miles.
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">2</div>
+          <div class="rule-body">
+            <strong>Book pages</strong> — Hidden along the course are books. Runners must find each book and tear out the page matching their race number. No page = no credit for that loop.
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">3</div>
+          <div class="rule-body">
+            <strong>The start</strong> — There's no set start time. Laz lights a cigarette up to an hour before the actual start. When he blows a conch shell, the race begins — typically somewhere between midnight and noon on a day he chooses.
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">4</div>
+          <div class="rule-body">
+            <strong>Quitting</strong> — If you drop out, a bugler plays "Taps" as you walk back into camp. There is no mercy.
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">5</div>
+          <div class="rule-body">
+            <strong>Getting in</strong> — You apply by writing a letter to Laz explaining why you deserve a spot. The rest of the process is deliberately opaque. First-timers are called "Virgins."
+          </div>
+        </div>
       </div>
 
-      <div class="font-card">
-        <span class="font-label">Fira Code <span class="font-category">Monospace</span></span>
-        <p class="font-sample" style="font-family: 'Fira Code', monospace;">hello world</p>
+      <!-- Notable moments -->
+      <h2 class="section-heading">Notable Moments</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-year">1986</div>
+          <div class="timeline-content">First race held. Nobody finishes. Laz declares this a success.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1988</div>
+          <div class="timeline-content">Mark Williams becomes the first person to complete all 5 loops, but exceeds the time limit. Gets honorable mention, no credit.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1995</div>
+          <div class="timeline-content">Mark Williams becomes the first official finisher. Eight years of nobody finishing first.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2012</div>
+          <div class="timeline-content">Brett Maune sets the course record, becoming one of only two two-time finishers.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2017</div>
+          <div class="timeline-content">Gary Robbins misses the finish by 22 seconds after going the wrong direction at the last minute. One of the most heartbreaking moments in endurance sports.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">2024</div>
+          <div class="timeline-content"><strong>Jasmin Paris</strong> becomes the first woman ever to finish, completing the race with only seconds to spare. One of the greatest athletic achievements in history.</div>
+        </div>
       </div>
 
-      <div class="font-card">
-        <span class="font-label">Space Mono <span class="font-category">Monospace</span></span>
-        <p class="font-sample" style="font-family: 'Space Mono', monospace;">hello world</p>
-      </div>
-
-      <div class="font-card">
-        <span class="font-label">Abril Fatface <span class="font-category">Display</span></span>
-        <p class="font-sample" style="font-family: 'Abril Fatface', cursive;">hello world</p>
-      </div>
-
-      <div class="font-card">
-        <span class="font-label">Lobster <span class="font-category">Display</span></span>
-        <p class="font-sample" style="font-family: 'Lobster', cursive;">hello world</p>
-      </div>
-
-      <div class="font-card">
-        <span class="font-label">Caveat <span class="font-category">Handwriting</span></span>
-        <p class="font-sample" style="font-family: 'Caveat', cursive;">hello world</p>
-      </div>
-
-      <div class="font-card">
-        <span class="font-label">Pacifico <span class="font-category">Handwriting</span></span>
-        <p class="font-sample" style="font-family: 'Pacifico', cursive;">hello world</p>
+      <div class="dad-tldr">
+        <h3>The short version, Dad:</h3>
+        <p>It's a 100-mile race with no trail markers, through dense Tennessee forest, that you have to finish in 60 hours. Since 1986, only about 18 people have ever done it. Most years, nobody finishes at all. The entry fee is $1.60. The race director lights a cigarette to warn you it's starting soon.</p>
       </div>
 
     </section>
+
+    <!-- ===== TRACKER TAB ===== -->
+    <section id="tracker" class="tab-panel">
+
+      <div class="tracker-status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusLabel">Race Status: <strong id="statusText">Upcoming</strong></span>
+        <button class="status-btn" id="statusCycleBtn">Change Status</button>
+      </div>
+
+      <div class="tracker-intro">
+        <p>The 2026 Barkley Marathons haven't been announced yet — Laz never gives much notice. Add updates below as news comes in. Everything is saved in your browser.</p>
+      </div>
+
+      <!-- Add update form -->
+      <div class="update-form-card">
+        <h2 class="section-heading" style="margin-top: 0;">Add an Update</h2>
+        <div class="form-row">
+          <input type="text" id="updateTime" placeholder="Time / date (e.g. Sat 6:42am)" class="form-input">
+          <select id="updateType" class="form-select">
+            <option value="info">Info</option>
+            <option value="start">Race Start</option>
+            <option value="finish">Finish</option>
+            <option value="dnf">DNF / Drop</option>
+            <option value="loop">Loop Complete</option>
+          </select>
+        </div>
+        <textarea id="updateText" placeholder="What happened? (e.g. Loop 1 complete for John Kelly — looking strong)" class="form-textarea" rows="3"></textarea>
+        <button class="add-btn" id="addUpdateBtn">Add Update</button>
+      </div>
+
+      <!-- Updates feed -->
+      <h2 class="section-heading">Race Updates</h2>
+      <div id="updatesFeed" class="updates-feed">
+        <div class="empty-state" id="emptyState">
+          <p>No updates yet. Add the first one above when the race starts.</p>
+          <p class="empty-hint">The race typically takes place in late March or early April.</p>
+        </div>
+      </div>
+
+      <button class="clear-btn" id="clearAllBtn">Clear All Updates</button>
+
+    </section>
+
   </main>
 
+  <footer>
+    <p>Data added manually. For live updates follow <a href="#" onclick="return false">iRunFar</a> and the Barkley Marathons community on race weekend.</p>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
