@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decommissioned Coal Plants in Kentucky</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #2d1b0e 100%);
+      border-bottom: 2px solid #c45c0a;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header .icon { font-size: 2.5rem; }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #f97316;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-top: 0.2rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 1px;
+      background: #1e2433;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      background: #161b27;
+      text-align: center;
+    }
+
+    .stat .value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f97316;
+    }
+
+    .stat .label {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.2rem;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      height: calc(100vh - 130px);
+    }
+
+    #map {
+      height: 100%;
+      background: #1a2035;
+    }
+
+    .sidebar {
+      background: #161b27;
+      border-left: 1px solid #2d3748;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 1rem 1.25rem;
+      background: #1e2433;
+      border-bottom: 1px solid #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .filter-row {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid #2d3748;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-row select, .filter-row input {
+      flex: 1;
+      background: #0f1117;
+      border: 1px solid #374151;
+      color: #e2e8f0;
+      padding: 0.4rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .plant-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .plant-card {
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid #1e2433;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .plant-card:hover, .plant-card.active {
+      background: #1e2a3a;
+    }
+
+    .plant-card .plant-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-bottom: 0.25rem;
+    }
+
+    .plant-card .plant-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .badge-year { background: #7c2d12; color: #fed7aa; }
+    .badge-mw   { background: #1e3a5f; color: #93c5fd; }
+    .badge-owner { background: #1a2e1a; color: #86efac; }
+
+    .plant-location {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    /* Map popup */
+    .leaflet-popup-content-wrapper {
+      background: #1e2433;
+      color: #e2e8f0;
+      border: 1px solid #374151;
+      border-radius: 8px;
+    }
+    .leaflet-popup-tip { background: #1e2433; }
+    .popup-title { font-weight: 700; font-size: 1rem; color: #f97316; margin-bottom: 0.5rem; }
+    .popup-row { font-size: 0.82rem; color: #94a3b8; margin: 0.2rem 0; }
+    .popup-row span { color: #e2e8f0; }
+
+    @media (max-width: 768px) {
+      .app-body { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+      .stats-bar .stat { padding: 0.6rem; }
+      .stat .value { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="icon">⚡</div>
+  <div>
+    <h1>Decommissioned Coal Plants — Kentucky</h1>
+    <p>A historical record of retired coal-fired power stations across the Commonwealth</p>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><div class="value" id="statPlants">—</div><div class="label">Plants</div></div>
+  <div class="stat"><div class="value" id="statUnits">—</div><div class="label">Units</div></div>
+  <div class="stat"><div class="value" id="statMW">—</div><div class="label">Total MW Retired</div></div>
+  <div class="stat"><div class="value" id="statSpan">—</div><div class="label">Year Range</div></div>
+</div>
+
+<div class="app-body">
+  <div id="map"></div>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>All Plants</h2>
+      <span style="font-size:0.78rem;color:#64748b;" id="countLabel"></span>
+    </div>
+    <div class="filter-row">
+      <select id="filterOwner">
+        <option value="">All Owners</option>
+      </select>
+      <select id="filterYear">
+        <option value="">All Years</option>
+      </select>
+    </div>
+    <div class="plant-list" id="plantList"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PLANTS = [
+  {
+    name: "Paradise Fossil Plant",
+    location: "Muhlenberg County",
+    city: "Drakesboro",
+    lat: 37.1342, lng: -87.0589,
+    units: [
+      { unit: "Unit 1", mw: 878, retired: 2017 },
+      { unit: "Unit 2", mw: 878, retired: 2017 },
+      { unit: "Unit 3", mw: 1150, retired: 2020 },
+    ],
+    owner: "Tennessee Valley Authority (TVA)",
+    notes: "Once one of the largest coal plants in the world. Unit 3 was the last to close after controversy over a TVA decision to retire it."
+  },
+  {
+    name: "Big Sandy Power Plant",
+    location: "Lawrence County",
+    city: "Louisa",
+    lat: 38.1115, lng: -82.6032,
+    units: [
+      { unit: "Unit 1", mw: 278, retired: 2015 },
+      { unit: "Unit 2", mw: 800, retired: 2015 },
+    ],
+    owner: "Kentucky Power (AEP)",
+    notes: "Both units retired in 2015. Unit 2 converted to natural gas operation briefly before full closure."
+  },
+  {
+    name: "William C. Dale Power Station",
+    location: "Clark County",
+    city: "Winchester",
+    lat: 37.9784, lng: -84.1633,
+    units: [
+      { unit: "Units 1–2", mw: 100, retired: 2015 },
+      { unit: "Units 3–4", mw: 96, retired: 2016 },
+    ],
+    owner: "East Kentucky Power Cooperative (EKPC)",
+    notes: "Older peaking units retired as EKPC transitioned toward cleaner generation."
+  },
+  {
+    name: "Elmer Smith Generating Station",
+    location: "Daviess County",
+    city: "Owensboro",
+    lat: 37.7665, lng: -87.1306,
+    units: [
+      { unit: "Unit 1", mw: 137, retired: 2019 },
+      { unit: "Unit 2", mw: 263, retired: 2020 },
+    ],
+    owner: "Owensboro Municipal Utilities (OMU)",
+    notes: "Municipal utility retired both coal units and transitioned to purchased power and renewables."
+  },
+  {
+    name: "Henderson Station Two",
+    location: "Henderson County",
+    city: "Sebree",
+    lat: 37.6026, lng: -87.5317,
+    units: [
+      { unit: "Unit 1", mw: 150, retired: 2019 },
+      { unit: "Unit 2", mw: 150, retired: 2019 },
+    ],
+    owner: "Big Rivers Electric Cooperative",
+    notes: "Retired as Big Rivers sought to reduce costs and environmental liabilities."
+  },
+  {
+    name: "Shawnee Fossil Plant (Unit 10)",
+    location: "McCracken County",
+    city: "Paducah",
+    lat: 37.1503, lng: -88.8384,
+    units: [
+      { unit: "Unit 10", mw: 175, retired: 2014 },
+    ],
+    owner: "Tennessee Valley Authority (TVA)",
+    notes: "Unit 10 was the first of the Shawnee complex to be retired. Remaining units continue operating."
+  },
+  {
+    name: "Mill Creek Generating Station (Unit 1)",
+    location: "Jefferson County",
+    city: "Louisville",
+    lat: 38.1774, lng: -85.8558,
+    units: [
+      { unit: "Unit 1", mw: 302, retired: 2024 },
+    ],
+    owner: "Louisville Gas & Electric / Kentucky Utilities (PPL)",
+    notes: "Unit 1 retired December 2024 as part of LG&E/KU's coal transition plan. Units 2–4 have pending retirement dates."
+  },
+  {
+    name: "Green River Generating Station",
+    location: "Muhlenberg County",
+    city: "Central City",
+    lat: 37.2959, lng: -87.1225,
+    units: [
+      { unit: "Units 1–4", mw: 208, retired: 2012 },
+    ],
+    owner: "Big Rivers Electric Cooperative",
+    notes: "One of Big Rivers' older plants, retired due to age and costly environmental compliance requirements."
+  },
+  {
+    name: "Centertown Station",
+    location: "Ohio County",
+    city: "Centertown",
+    lat: 37.3987, lng: -86.9494,
+    units: [
+      { unit: "Units 1–3", mw: 75, retired: 2013 },
+    ],
+    owner: "Big Rivers Electric Cooperative",
+    notes: "Small older plant retired due to age and inability to meet EPA regulations cost-effectively."
+  },
+  {
+    name: "Cooper Station",
+    location: "Ohio County",
+    city: "Morgantown",
+    lat: 37.3762, lng: -86.6833,
+    units: [
+      { unit: "Units 1–2", mw: 370, retired: 2021 },
+    ],
+    owner: "Big Rivers Electric Cooperative",
+    notes: "Retired as part of Big Rivers' ongoing fleet modernization and shift away from coal generation."
+  }
+];
+
+// ---- Map setup ----
+const map = L.map('map', {
+  center: [37.5, -85.5],
+  zoom: 7,
+  zoomControl: true
+});
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap, &copy; CartoDB',
+  maxZoom: 19
+}).addTo(map);
+
+// Coal flame marker
+function makeIcon(active) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="
+      width:28px;height:28px;border-radius:50%;
+      background:${active ? '#f97316' : '#7c3f00'};
+      border:2px solid ${active ? '#fff' : '#c45c0a'};
+      display:flex;align-items:center;justify-content:center;
+      font-size:14px;box-shadow:0 2px 8px rgba(249,115,22,0.6);
+      cursor:pointer;transition:transform 0.2s;
+    ">🔥</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -16]
+  });
+}
+
+const markers = [];
+
+PLANTS.forEach((p, i) => {
+  const totalMW = p.units.reduce((s, u) => s + u.mw, 0);
+  const years = p.units.map(u => u.retired);
+  const minY = Math.min(...years), maxY = Math.max(...years);
+  const yearStr = minY === maxY ? `${minY}` : `${minY}–${maxY}`;
+
+  const popup = L.popup().setContent(`
+    <div class="popup-title">${p.name}</div>
+    <div class="popup-row">📍 Location: <span>${p.city}, ${p.location}</span></div>
+    <div class="popup-row">⚡ Capacity: <span>${totalMW.toLocaleString()} MW</span></div>
+    <div class="popup-row">📅 Retired: <span>${yearStr}</span></div>
+    <div class="popup-row">🏢 Owner: <span>${p.owner}</span></div>
+    <div class="popup-row" style="margin-top:0.4rem;font-style:italic;color:#94a3b8;">${p.notes}</div>
+  `);
+
+  const marker = L.marker([p.lat, p.lng], { icon: makeIcon(false) })
+    .addTo(map)
+    .bindPopup(popup);
+
+  marker.on('click', () => activatePlant(i));
+  markers.push(marker);
+});
+
+// ---- Sidebar ----
+let activeIndex = null;
+
+function totalMW(plant) {
+  return plant.units.reduce((s, u) => s + u.mw, 0);
+}
+
+function retiredYears(plant) {
+  return plant.units.map(u => u.retired);
+}
+
+function buildSidebar(filtered) {
+  const list = document.getElementById('plantList');
+  list.innerHTML = '';
+  document.getElementById('countLabel').textContent = `${filtered.length} plant${filtered.length !== 1 ? 's' : ''}`;
+
+  filtered.forEach(({ plant, origIndex }) => {
+    const mw = totalMW(plant);
+    const years = retiredYears(plant);
+    const minY = Math.min(...years), maxY = Math.max(...years);
+    const yearStr = minY === maxY ? `${minY}` : `${minY}–${maxY}`;
+
+    const card = document.createElement('div');
+    card.className = 'plant-card' + (origIndex === activeIndex ? ' active' : '');
+    card.innerHTML = `
+      <div class="plant-name">${plant.name}</div>
+      <div class="plant-location">📍 ${plant.city}, ${plant.location}</div>
+      <div class="plant-meta">
+        <span class="badge badge-year">Retired ${yearStr}</span>
+        <span class="badge badge-mw">${mw.toLocaleString()} MW</span>
+        <span class="badge badge-owner">${plant.owner.split(' ')[0]}</span>
+      </div>
+    `;
+    card.addEventListener('click', () => activatePlant(origIndex));
+    list.appendChild(card);
+  });
+}
+
+function activatePlant(index) {
+  activeIndex = index;
+  const p = PLANTS[index];
+  markers[index].openPopup();
+  map.panTo([p.lat, p.lng], { animate: true });
+  applyFilters();
+  // Scroll card into view
+  const cards = document.querySelectorAll('.plant-card');
+  cards.forEach(c => c.classList.remove('active'));
+  // Re-find card for this index
+  const filtered = getFiltered();
+  const pos = filtered.findIndex(f => f.origIndex === index);
+  if (pos >= 0) cards[pos]?.classList.add('active');
+}
+
+function getFiltered() {
+  const ownerVal = document.getElementById('filterOwner').value;
+  const yearVal = document.getElementById('filterYear').value;
+  return PLANTS
+    .map((p, i) => ({ plant: p, origIndex: i }))
+    .filter(({ plant }) => {
+      if (ownerVal && !plant.owner.includes(ownerVal)) return false;
+      if (yearVal) {
+        const years = retiredYears(plant);
+        if (!years.includes(parseInt(yearVal))) return false;
+      }
+      return true;
+    });
+}
+
+function applyFilters() {
+  buildSidebar(getFiltered());
+}
+
+// ---- Populate filters ----
+function initFilters() {
+  const owners = [...new Set(PLANTS.map(p => p.owner))].sort();
+  const ownerSel = document.getElementById('filterOwner');
+  owners.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o;
+    opt.textContent = o.length > 35 ? o.slice(0, 33) + '…' : o;
+    ownerSel.appendChild(opt);
+  });
+
+  const allYears = [...new Set(PLANTS.flatMap(p => retiredYears(p)))].sort();
+  const yearSel = document.getElementById('filterYear');
+  allYears.forEach(y => {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    yearSel.appendChild(opt);
+  });
+
+  ownerSel.addEventListener('change', applyFilters);
+  yearSel.addEventListener('change', applyFilters);
+}
+
+// ---- Stats ----
+function updateStats() {
+  const totalPlants = PLANTS.length;
+  const totalUnits = PLANTS.reduce((s, p) => s + p.units.length, 0);
+  const totalCapacity = PLANTS.reduce((s, p) => s + totalMW(p), 0);
+  const allYears = PLANTS.flatMap(p => retiredYears(p));
+  const spanStr = `${Math.min(...allYears)}–${Math.max(...allYears)}`;
+
+  document.getElementById('statPlants').textContent = totalPlants;
+  document.getElementById('statUnits').textContent = totalUnits;
+  document.getElementById('statMW').textContent = totalCapacity.toLocaleString();
+  document.getElementById('statSpan').textContent = spanStr;
+}
+
+// ---- Init ----
+initFilters();
+updateStats();
+applyFilters();
+</script>
+</body>
+</html>
